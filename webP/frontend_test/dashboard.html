@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Publicx · Dashboard</title>
+  <style>
+    :root{--bg:#0f172a;--card:#111827;--muted:#94a3b8;--fg:#e5e7eb;--accent:#22d3ee;--ok:#22c55e;--err:#ef4444;--border:#1f2937}
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:var(--bg);color:var(--fg)}
+    a{color:var(--accent);text-decoration:none}
+    header{padding:16px 20px;border-bottom:1px solid var(--border);background:#0b1220;position:sticky;top:0}
+    .wrap{max-width:1200px;margin:0 auto;padding:24px}
+    h1{margin:0;font-size:18px}
+    .grid{display:grid;grid-template-columns:320px 1fr;gap:16px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}
+    label{display:block;margin:8px 0 4px;color:var(--muted);font-size:12px}
+    input,button,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #334155;background:#0b1220;color:var(--fg)}
+    textarea{min-height:72px}
+    button{cursor:pointer;background:#0c1220}
+    button.primary{background:linear-gradient(135deg,#22d3ee33,#22d3ee22);border:1px solid #22d3ee55}
+    .row{display:flex;gap:8px;align-items:center}
+    .toolbar{display:flex;gap:12px;align-items:center}
+    .spacer{flex:1}
+    .badge{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;border:1px solid #334155;color:var(--muted)}
+    .muted{color:var(--muted);font-size:13px}
+    .ad{border:1px solid var(--border);border-radius:12px;padding:12px;background:#0b1220;margin-bottom:8px}
+    .ad h3{margin:0 0 6px 0;font-size:15px}
+    .ad .meta{font-size:12px;color:var(--muted)}
+    /* Fotos */
+    .photo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+    .slot{border:1px solid var(--border);border-radius:10px;padding:10px;background:#0b1220;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:180px}
+    .slot img{width:100%;height:120px;object-fit:cover;border-radius:8px;border:1px solid #2b3648;background:#0a1220}
+    .slot .actions{display:flex;gap:8px;width:100%;margin-top:8px}
+    .slot button{flex:1}
+    .slot input[type=file]{width:100%}
+    pre{white-space:pre-wrap;word-break:break-word;background:#0b1220;border:1px solid var(--border);border-radius:8px;padding:12px;max-height:220px;overflow:auto}
+    /* Gate */
+    .gate{background:#0b1220;border:1px solid var(--border);border-radius:12px;padding:16px}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap toolbar">
+      <h1>Publicx · Dashboard</h1>
+      <div class="spacer"></div>
+      <nav>
+        <a class="badge" href="/app/ads/">Explorar anuncios</a>
+        <a class="badge" href="/api/docs/" target="_blank">API Docs</a>
+        <a class="badge" href="/admin/" target="_blank">Admin</a>
+        <a class="badge" id="logout" href="#">Salir</a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="gateWrap" class="wrap">
+    <section id="gate" class="gate hidden">
+      <h2>Cuenta en revisión</h2>
+      <p id="gateMsg" class="muted">—</p>
+      <div class="row" id="gateActions"></div>
+    </section>
+  </div>
+
+  <div id="dashWrap" class="wrap grid">
+    <aside class="card">
+      <h2>Mi perfil</h2>
+      <div class="row" style="margin-bottom:8px">
+        <span class="badge">Usuario</span>
+        <span id="me_user" class="badge">—</span>
+      </div>
+      <label for="me_age">Edad</label>
+      <input id="me_age" type="number" min="0" />
+      <label for="me_nationality">Nacionalidad</label>
+      <input id="me_nationality" />
+      <label for="me_city">Ciudad</label>
+      <input id="me_city" />
+      <label for="me_description">Descripción</label>
+      <textarea id="me_description"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button id="btnLoadMe">Cargar</button>
+        <button id="btnSaveMe" class="primary">Guardar</button>
+      </div>
+      <pre id="outMe" class="muted">—</pre>
+      <h3 style="margin-top:16px">Mis fotos (máx 7)</h3>
+      <div id="photoGrid" class="photo-grid"></div>
+      <div id="photosMsg" class="muted">—</div>
+    </aside>
+
+    <main>
+      <section class="card">
+        <h2>Crear anuncio</h2>
+        <label for="ad_continent">Continente</label>
+        <input id="ad_continent" placeholder="Europa" />
+        <label for="ad_country">País</label>
+        <input id="ad_country" placeholder="España" />
+        <label for="ad_city">Ciudad</label>
+        <input id="ad_city" placeholder="Madrid" />
+        <label for="ad_summary">Resumen</label>
+        <input id="ad_summary" placeholder="Descripción corta" />
+        <div class="row" style="margin-top:8px">
+          <button id="btnCreateAd" class="primary">Publicar</button>
+          <button id="btnMyAds">Mis anuncios</button>
+        </div>
+        <pre id="outMyAds" class="muted">—</pre>
+      </section>
+
+      <section class="card" style="margin-top:16px">
+        <h2>Mis anuncios</h2>
+        <div id="ads" ></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const apiBase = location.origin;
+    const $ = (id)=>document.getElementById(id);
+    const access = ()=> localStorage.getItem('access')||'';
+    const requireAuth = ()=>{ if(!access()){ location.href = '/app/login/'; } };
+
+    // Perfil
+    async function loadMe(){
+      try{
+        const r = await fetch(`${apiBase}/api/me/`, { headers:{ Authorization:`Bearer ${access()}` }});
+        const j = await r.json();
+        if(r.ok){
+          $('me_user').textContent = j.username || '—';
+          $('me_age').value = j.age ?? '';
+          $('me_nationality').value = j.nationality ?? '';
+          $('me_city').value = j.city ?? '';
+          $('me_description').value = j.description ?? '';
+          applyGate(j);
+        }
+        $('outMe').textContent = JSON.stringify({status:r.status, data:j}, null, 2);
+      }catch(e){ $('outMe').textContent = e.toString(); }
+    }
+
+    $('btnLoadMe').onclick = loadMe;
+
+    $('btnSaveMe').onclick = async ()=>{
+      const payload = {
+        age: $('me_age').value? Number($('me_age').value): null,
+        nationality: $('me_nationality').value.trim(),
+        city: $('me_city').value.trim(),
+        description: $('me_description').value,
+      };
+      try{
+        const r = await fetch(`${apiBase}/api/me/`,{ method:'PUT', headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${access()}` }, body: JSON.stringify(payload) });
+        const j = await r.json();
+        $('outMe').textContent = JSON.stringify({status:r.status, data:j}, null, 2);
+      }catch(e){ $('outMe').textContent = e.toString(); }
+    };
+
+    // Fotos (render 7 slots)
+    async function loadPhotos(){
+      $('photosMsg').textContent = 'Cargando…';
+      try{
+        const r = await fetch(`${apiBase}/api/me/photos/`, { headers:{ Authorization:`Bearer ${access()}` }});
+        const j = await r.json();
+        if(r.ok){ renderPhotoGrid(Array.isArray(j)? j : []); $('photosMsg').textContent=''; }
+        else { $('photosMsg').textContent = `Error ${r.status}`; }
+      }catch(e){ $('photosMsg').textContent = e.toString(); }
+    }
+
+    function renderPhotoGrid(photos){
+      const max = 7;
+      const grid = $('photoGrid');
+      grid.innerHTML = '';
+      const used = Math.min(photos.length, max);
+      // Render existing photos first
+      for(let i=0;i<used;i++){
+        const p = photos[i];
+        const slot = document.createElement('div');
+        slot.className = 'slot';
+        slot.innerHTML = `
+          <img src="${p.image}" alt="foto ${i+1}" />
+          <div class="actions">
+            <button data-del="${p.id}">Eliminar</button>
+          </div>
+        `;
+        grid.appendChild(slot);
+      }
+      // Empty slots with upload
+      for(let i=used;i<max;i++){
+        const slot = document.createElement('div');
+        slot.className = 'slot';
+        const fid = `upload_${i}`;
+        slot.innerHTML = `
+          <div class="muted">Espacio ${i+1} de ${max}</div>
+          <input type="file" id="${fid}" accept="image/*" />
+          <div class="actions">
+            <button data-up="${fid}">Subir</button>
+          </div>
+        `;
+        // Drag & Drop
+        slot.addEventListener('dragover', (ev)=>{ ev.preventDefault(); slot.style.borderColor = '#22d3ee'; });
+        slot.addEventListener('dragleave', ()=>{ slot.style.borderColor = ''; });
+        slot.addEventListener('drop', async (ev)=>{
+          ev.preventDefault(); slot.style.borderColor = '';
+          const file = ev.dataTransfer.files && ev.dataTransfer.files[0];
+          if(!file){ return; }
+          await uploadFile(file);
+        });
+        grid.appendChild(slot);
+      }
+      // Bind actions
+      for(const btn of grid.querySelectorAll('button[data-del]')){
+        btn.addEventListener('click', async ()=>{
+          const id = btn.getAttribute('data-del');
+          btn.disabled = true; btn.textContent = 'Eliminando…';
+          try{
+            const r = await fetch(`${apiBase}/api/me/photos/${id}/`,{ method:'DELETE', headers:{ Authorization:`Bearer ${access()}` }});
+            if(!r.ok){ alert(`Error ${r.status}`); }
+          }catch(e){ alert(e.toString()); }
+          await loadPhotos();
+        });
+      }
+      for(const btn of grid.querySelectorAll('button[data-up]')){
+        btn.addEventListener('click', async ()=>{
+          const inputId = btn.getAttribute('data-up');
+          const fileInput = document.getElementById(inputId);
+          const f = new FormData();
+          const file = fileInput.files[0];
+          if(!file){ alert('Selecciona una imagen'); return; }
+          btn.disabled = true; btn.textContent = 'Subiendo…';
+          f.append('image', file);
+          try{
+            const r = await fetch(`${apiBase}/api/me/photos/`,{ method:'POST', headers:{ Authorization:`Bearer ${access()}` }, body: f });
+            if(!r.ok){ const j = await r.json().catch(()=>({})); alert(`Error ${r.status} ${j?.detail||''}`); }
+          }catch(e){ alert(e.toString()); }
+          await loadPhotos();
+        });
+      }
+    }
+
+    async function uploadFile(file){
+      const f = new FormData();
+      f.append('image', file);
+      try{
+        const r = await fetch(`${apiBase}/api/me/photos/`,{ method:'POST', headers:{ Authorization:`Bearer ${access()}` }, body: f });
+        if(!r.ok){ const j = await r.json().catch(()=>({})); alert(`Error ${r.status} ${j?.detail||''}`); }
+      }catch(e){ alert(e.toString()); }
+      await loadPhotos();
+    }
+
+    // Gate de acceso según registro/verificación
+    function applyGate(me){
+      const dash = document.getElementById('dashWrap');
+      const gate = document.getElementById('gate');
+      const gateMsg = document.getElementById('gateMsg');
+      const actions = document.getElementById('gateActions');
+      actions.innerHTML = '';
+      // Si no hay documento cargado (no document_type), pedir completar paso 2
+      if(!me.document_type){
+        dash.classList.add('hidden');
+        gate.classList.remove('hidden');
+        gateMsg.textContent = 'Por favor, completa el paso 2 del registro subiendo tu documento.';
+        const btn = document.createElement('a');
+        btn.className = 'badge';
+        btn.href = '/app/register/step2/';
+        btn.textContent = 'Ir a registro paso 2';
+        actions.appendChild(btn);
+        return;
+      }
+      // Si ya subió documento pero no está verificado por admin
+      if(me.document_type && !me.is_documents_verified){
+        dash.classList.add('hidden');
+        gate.classList.remove('hidden');
+        gateMsg.textContent = 'Tu documento está en revisión por el administrador. Te avisaremos cuando se habilite tu perfil.';
+        return;
+      }
+      // Si verificado, mostrar dashboard
+      gate.classList.add('hidden');
+      dash.classList.remove('hidden');
+    }
+
+    // Anuncios
+    function renderMyAds(arr){
+      const wrap = $('ads');
+      wrap.innerHTML = '';
+      if(!Array.isArray(arr) || arr.length===0){ wrap.innerHTML = '<div class="muted">Sin anuncios</div>'; return; }
+      for(const ad of arr){
+        const el = document.createElement('div');
+        el.className = 'ad';
+        el.innerHTML = `
+          <h3>${ad.city}, ${ad.country}</h3>
+          <div class="meta">${ad.continent} · ${new Date(ad.created_at).toLocaleString()} · ${ad.is_active? 'Activo':'Inactivo'}</div>
+          <div>${ad.summary ? ad.summary : ''}</div>
+        `;
+        wrap.appendChild(el);
+      }
+    }
+
+    $('btnCreateAd').onclick = async ()=>{
+      const payload = {
+        continent: $('ad_continent').value.trim(),
+        country: $('ad_country').value.trim(),
+        city: $('ad_city').value.trim(),
+        summary: $('ad_summary').value.trim(),
+      };
+      try{
+        const r = await fetch(`${apiBase}/api/me/ads/create/`,{ method:'POST', headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${access()}` }, body: JSON.stringify(payload) });
+        const j = await r.json();
+        $('outMyAds').textContent = JSON.stringify({status:r.status, data:j}, null, 2);
+        if(r.ok){ document.getElementById('btnMyAds').click(); }
+      }catch(e){ $('outMyAds').textContent = e.toString(); }
+    };
+
+    $('btnMyAds').onclick = async ()=>{
+      try{
+        const r = await fetch(`${apiBase}/api/me/ads/`, { headers:{ Authorization:`Bearer ${access()}` }});
+        const j = await r.json();
+        $('outMyAds').textContent = JSON.stringify({status:r.status, data:j}, null, 2);
+        if(r.ok){ renderMyAds(j); }
+      }catch(e){ $('outMyAds').textContent = e.toString(); }
+    };
+
+    // Logout
+    document.getElementById('logout').onclick = (e)=>{ e.preventDefault(); localStorage.removeItem('access'); localStorage.removeItem('refresh'); location.href = '/app/login/'; };
+
+    // Init
+    requireAuth();
+    loadMe();
+    loadPhotos();
+    document.getElementById('btnMyAds').click();
+  </script>
+</body>
+</html>

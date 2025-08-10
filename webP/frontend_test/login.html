@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Publicx · Login</title>
+  <style>
+    :root{--bg:#0f172a;--card:#111827;--muted:#94a3b8;--fg:#e5e7eb;--accent:#22d3ee;--ok:#22c55e;--err:#ef4444;--border:#1f2937}
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:var(--bg);color:var(--fg)}
+    a{color:var(--accent);text-decoration:none}
+    header{padding:16px 20px;border-bottom:1px solid var(--border);background:#0b1220;position:sticky;top:0}
+    .wrap{max-width:900px;margin:0 auto;padding:24px}
+    h1{margin:0;font-size:18px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}
+    label{display:block;margin:8px 0 4px;color:var(--muted);font-size:12px}
+    input,button{width:100%;padding:10px;border-radius:8px;border:1px solid #334155;background:#0b1220;color:var(--fg)}
+    input:focus,button:focus{outline:2px solid #22d3ee55;outline-offset:2px}
+    button{cursor:pointer;background:#0c1220}
+    button.primary{background:linear-gradient(135deg,#22d3ee33,#22d3ee22);border:1px solid #22d3ee55}
+    .row{display:flex;gap:8px;align-items:center}
+    .badge{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;border:1px solid #334155;color:var(--muted)}
+    pre{white-space:pre-wrap;word-break:break-word;background:#0b1220;border:1px solid var(--border);border-radius:8px;padding:12px;max-height:240px;overflow:auto}
+    nav a{margin-right:12px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="row" style="justify-content:space-between">
+        <h1>Publicx · Login</h1>
+        <nav>
+          <a class="badge" href="/app/register/">Registro</a>
+          <a class="badge" href="/app/ads/">Anuncios</a>
+          <a class="badge" href="/api/docs/" target="_blank">API Docs</a>
+          <a class="badge" href="/admin/" target="_blank">Admin</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section class="card">
+      <h2>Iniciar sesión</h2>
+      <label for="username">Usuario</label>
+      <input id="username" placeholder="usuario" />
+      <label for="password">Contraseña</label>
+      <input id="password" type="password" placeholder="contraseña" />
+      <div class="row" style="margin-top:8px">
+        <button id="btnLogin" class="primary">Iniciar sesión</button>
+        <button id="btnRefresh">Refrescar token</button>
+        <button id="btnClear">Borrar tokens</button>
+      </div>
+      <p class="muted" style="margin-top:8px">¿No tienes cuenta? <a href="/app/register/">Regístrate</a></p>
+      <div class="row" style="margin-top:8px">
+        <span class="badge">Access:</span>
+        <span id="accessPreview" class="badge" style="max-width:320px;overflow:hidden;text-overflow:ellipsis"></span>
+        <button id="copyAccess">Copiar access</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <span class="badge">Refresh:</span>
+        <span id="refreshPreview" class="badge" style="max-width:320px;overflow:hidden;text-overflow:ellipsis"></span>
+        <button id="copyRefresh">Copiar refresh</button>
+      </div>
+      <pre id="out">—</pre>
+    </section>
+  </div>
+
+  <script>
+    const apiBase = location.origin;
+    const $ = (id)=>document.getElementById(id);
+    const mask = (t)=> t? (t.slice(0,12) + '…' + t.slice(-8)) : '—';
+    const updatePreviews = ()=>{
+      $('accessPreview').textContent = localStorage.getItem('access')? mask(localStorage.getItem('access')):'—';
+      $('refreshPreview').textContent = localStorage.getItem('refresh')? mask(localStorage.getItem('refresh')):'—';
+    };
+
+    $('btnLogin').onclick = async ()=>{
+      const username = $('username').value.trim();
+      const password = $('password').value;
+      if(!username || !password){ $('out').textContent = 'Completa usuario y contraseña'; return; }
+      $('out').textContent = 'Autenticando…';
+      try{
+        const r = await fetch(`${apiBase}/api/token/`,{ method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username,password}) });
+        const j = await r.json();
+        if(r.ok){
+          localStorage.setItem('access', j.access);
+          localStorage.setItem('refresh', j.refresh);
+          updatePreviews();
+          // Ir al dashboard automáticamente
+          setTimeout(()=>{ location.href = '/app/dashboard/'; }, 400);
+        }
+        $('out').textContent = JSON.stringify({status:r.status, data:j}, null, 2);
+      }catch(e){ $('out').textContent = e.toString(); }
+    };
+
+    $('btnRefresh').onclick = async ()=>{
+      const refresh = localStorage.getItem('refresh');
+      if(!refresh){ $('out').textContent = 'No hay refresh token'; return; }
+      try{
+        const r = await fetch(`${apiBase}/api/token/refresh/`,{ method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({refresh}) });
+        const j = await r.json();
+        if(r.ok && j.access){ localStorage.setItem('access', j.access); updatePreviews(); }
+        $('out').textContent = JSON.stringify({status:r.status, data:j}, null, 2);
+      }catch(e){ $('out').textContent = e.toString(); }
+    };
+
+    $('btnClear').onclick = ()=>{ localStorage.removeItem('access'); localStorage.removeItem('refresh'); updatePreviews(); };
+    const copy = async (key)=>{ try{ await navigator.clipboard.writeText(localStorage.getItem(key)||''); alert(key+' copiado'); }catch(e){ alert('No se pudo copiar'); }};
+    document.getElementById('copyAccess').onclick = ()=>copy('access');
+    document.getElementById('copyRefresh').onclick = ()=>copy('refresh');
+
+    updatePreviews();
+  </script>
+</body>
+</html>

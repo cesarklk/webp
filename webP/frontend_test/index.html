@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Publicx · Panel de pruebas</title>
+  <style>
+    :root{--bg:#0f172a;--card:#111827;--muted:#94a3b8;--fg:#e5e7eb;--accent:#22d3ee;--ok:#22c55e;--err:#ef4444;--border:#1f2937}
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:var(--bg);color:var(--fg)}
+    a{color:var(--accent);text-decoration:none}
+    header{padding:16px 20px;border-bottom:1px solid var(--border);background:#0b1220;position:sticky;top:0}
+    .wrap{max-width:1100px;margin:0 auto;padding:24px}
+    h1{margin:0;font-size:18px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}
+    .card h2{margin:0 0 10px 0;font-size:16px}
+    .muted{color:var(--muted);font-size:13px}
+    label{display:block;margin:8px 0 4px;color:var(--muted);font-size:12px}
+    input,button,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #334155;background:#0b1220;color:var(--fg)}
+    textarea{min-height:72px;resize:vertical}
+    input:focus,textarea:focus,button:focus{outline:2px solid #22d3ee55;outline-offset:2px}
+    button{cursor:pointer;border-color:#334155;background:#0c1220}
+    button.primary{background:linear-gradient(135deg,#22d3ee33,#22d3ee22);border:1px solid #22d3ee55}
+    .row{display:flex;gap:8px;align-items:center}
+    .badge{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;border:1px solid #334155;color:var(--muted)}
+    pre{white-space:pre-wrap;word-break:break-word;background:#0b1220;border:1px solid var(--border);border-radius:8px;padding:12px;max-height:220px;overflow:auto}
+    .ok{color:var(--ok)} .err{color:var(--err)}
+    .toolbar{display:flex;gap:12px;align-items:center}
+    .spacer{flex:1}
+    .token{font-family:monospace;font-size:12px;word-break:break-all}
+    footer{border-top:1px solid var(--border);padding:16px 20px;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap toolbar">
+      <h1>Publicx · Panel de pruebas</h1>
+      <div class="spacer"></div>
+      <a class="badge" href="/api/docs/" target="_blank" rel="noreferrer">API Docs</a>
+      <a class="badge" href="/admin/" target="_blank" rel="noreferrer">Admin</a>
+      <a class="badge" href="/api/health/" target="_blank" rel="noreferrer">Health</a>
+    </div>
+  </header>
+  <div class="wrap">
+    <section class="card" style="margin-bottom:16px">
+      <h2>Bienvenido</h2>
+      <p class="muted">Este panel permite a cualquier usuario probar rápidamente la API: comprobar estado, iniciar sesión con JWT y realizar peticiones autenticadas.</p>
+    </section>
+    <div class="grid">
+      <section class="card">
+        <h2>Health Check</h2>
+        <button id="btnHealth" class="primary">GET /api/health/</button>
+        <pre id="outHealth">Pulsa para probar…</pre>
+      </section>
+
+      <section class="card">
+        <h2>JWT Login</h2>
+        <label for="username">Usuario</label>
+        <input id="username" placeholder="username" />
+        <label for="password">Contraseña</label>
+        <input id="password" type="password" placeholder="password" />
+        <div class="row" style="margin-top:8px">
+          <button id="btnLogin" class="primary">Iniciar sesión</button>
+          <button id="btnRefresh">Refrescar token</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <span class="badge">Access:</span>
+          <span id="accessPreview" class="token">—</span>
+          <button id="copyAccess" style="max-width:160px">Copiar access</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <span class="badge">Refresh:</span>
+          <span id="refreshPreview" class="token">—</span>
+          <button id="copyRefresh" style="max-width:160px">Copiar refresh</button>
+        </div>
+        <pre id="outToken">Introduce credenciales y pulsa “Iniciar sesión”…</pre>
+      </section>
+
+      <section class="card">
+        <h2>Estado de sesión</h2>
+        <div class="row">
+          <span class="badge">Access: <span id="badgeAccess" class="err">no</span></span>
+          <span class="badge">Refresh: <span id="badgeRefresh" class="err">no</span></span>
+        </div>
+        <div style="margin-top:10px" class="row">
+          <button id="btnClear">Borrar tokens</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Petición autenticada</h2>
+        <p class="muted">Realiza una petición con cabecera Authorization: Bearer &lt;access&gt; (usa /api/health/ como ejemplo simple).</p>
+        <div class="row" style="margin-top:8px">
+          <button id="btnHealthAuth">GET /api/health/ con Authorization</button>
+        </div>
+        <pre id="outHealthAuth">Pulsa para probar con token…</pre>
+      </section>
+
+      <section class="card">
+        <h2>Registro · Paso 1</h2>
+        <p class="muted">Crea tu usuario con nombre, email y contraseña. Después inicia sesión para continuar con el Paso 2.</p>
+        <label for="r_username">Usuario</label>
+        <input id="r_username" placeholder="usuario" />
+        <label for="r_email">Email</label>
+        <input id="r_email" type="email" placeholder="email@ejemplo.com" />
+        <label for="r_password">Contraseña</label>
+        <input id="r_password" type="password" placeholder="contraseña" />
+        <div class="row" style="margin-top:8px">
+          <button id="btnRegister1" class="primary">POST /api/register/step1/</button>
+        </div>
+        <pre id="outRegister1">Completa los datos y pulsa registrar…</pre>
+      </section>
+
+      <section class="card">
+        <h2>Registro · Paso 2 (Documento)</h2>
+        <p class="muted">Sube tu documento (DNI o Pasaporte). Requiere estar autenticado con token de acceso.</p>
+        <label for="doc_type">Tipo de documento</label>
+        <select id="doc_type">
+          <option value="dni">DNI</option>
+          <option value="pasaporte">Pasaporte</option>
+        </select>
+        <label for="doc_file">Archivo</label>
+        <input id="doc_file" type="file" accept="image/*,application/pdf" />
+        <div class="row" style="margin-top:8px">
+          <button id="btnRegister2" class="primary">POST /api/register/step2/ (multipart)</button>
+        </div>
+        <pre id="outRegister2">Selecciona archivo y pulsa subir…</pre>
+      </section>
+
+      <!-- Fase 3: Perfil -->
+      <section class="card">
+        <h2>Mi Perfil (GET/PUT)</h2>
+        <div class="row" style="margin-bottom:8px">
+          <button id="btnGetMe" class="primary">GET /api/me/</button>
+        </div>
+        <label for="me_age">Edad</label>
+        <input id="me_age" type="number" min="0" placeholder="edad" />
+        <label for="me_nationality">Nacionalidad</label>
+        <input id="me_nationality" placeholder="nacionalidad" />
+        <label for="me_city">Ciudad</label>
+        <input id="me_city" placeholder="ciudad" />
+        <label for="me_description">Descripción</label>
+        <textarea id="me_description" placeholder="sobre ti…"></textarea>
+        <div class="row" style="margin-top:8px">
+          <button id="btnPutMe">PUT /api/me/</button>
+        </div>
+        <pre id="outMe">—</pre>
+      </section>
+
+      <!-- Fase 3: Fotos de perfil -->
+      <section class="card">
+        <h2>Fotos de Perfil (max 7)</h2>
+        <div class="row" style="margin-bottom:8px">
+          <button id="btnListPhotos" class="primary">GET /api/me/photos/</button>
+        </div>
+        <label for="me_photo">Nueva foto</label>
+        <input id="me_photo" type="file" accept="image/*" />
+        <div class="row" style="margin-top:8px">
+          <button id="btnUploadPhoto">POST /api/me/photos/</button>
+        </div>
+        <label for="photo_id">ID de foto para borrar</label>
+        <input id="photo_id" type="number" placeholder="id" />
+        <div class="row" style="margin-top:8px">
+          <button id="btnDeletePhoto">DELETE /api/me/photos/:id/</button>
+        </div>
+        <pre id="outPhotos">—</pre>
+      </section>
+
+      <!-- Fase 3: Anuncios -->
+      <section class="card">
+        <h2>Crear Anuncio</h2>
+        <label for="ad_continent">Continente</label>
+        <input id="ad_continent" placeholder="Europa" />
+        <label for="ad_country">País</label>
+        <input id="ad_country" placeholder="España" />
+        <label for="ad_city">Ciudad</label>
+        <input id="ad_city" placeholder="Madrid" />
+        <label for="ad_summary">Resumen</label>
+        <input id="ad_summary" placeholder="Descripción corta" />
+        <div class="row" style="margin-top:8px">
+          <button id="btnCreateAd" class="primary">POST /api/me/ads/create/</button>
+        </div>
+        <pre id="outCreateAd">—</pre>
+      </section>
+
+      <section class="card">
+        <h2>Mis Anuncios</h2>
+        <button id="btnMyAds" class="primary">GET /api/me/ads/</button>
+        <pre id="outMyAds">—</pre>
+      </section>
+
+      <section class="card">
+        <h2>Anuncios Públicos (filtrar)</h2>
+        <label for="f_continent">Continente</label>
+        <input id="f_continent" placeholder="(opcional)" />
+        <label for="f_country">País</label>
+        <input id="f_country" placeholder="(opcional)" />
+        <label for="f_city">Ciudad</label>
+        <input id="f_city" placeholder="(opcional)" />
+        <div class="row" style="margin-top:8px">
+          <button id="btnPublicAds" class="primary">GET /api/ads/</button>
+        </div>
+        <p class="muted">Recuerda: solo aparecen si la documentación y el pago están validados por admin.</p>
+        <pre id="outPublicAds">—</pre>
+      </section>
+    </div>
+  </div>
+  <footer>
+    <div class="wrap">Consejo: crea un superusuario en Admin para probar el login JWT. Esta página no almacena tus credenciales.</div>
+  </footer>
+
+  <script>
+    const apiBase = location.origin;
+
+    const $ = (id)=>document.getElementById(id);
+    const badge = (el, ok)=>{ el.textContent = ok? 'sí':'no'; el.className = ok? 'ok':'err' };
+    const mask = (t)=> t? (t.slice(0,12) + '…' + t.slice(-8)) : '—';
+    const updatePreviews = ()=>{
+      $('accessPreview').textContent = mask(localStorage.getItem('access'));
+      $('refreshPreview').textContent = mask(localStorage.getItem('refresh'));
+    };
+    const setTokensState = ()=>{
+      badge($('badgeAccess'), !!localStorage.getItem('access'));
+      badge($('badgeRefresh'), !!localStorage.getItem('refresh'));
+      updatePreviews();
+    };
+
+    $('btnHealth').onclick = async ()=>{
+      $('outHealth').textContent = 'Cargando…';
+      try{
+        const r = await fetch(`${apiBase}/api/health/`);
+        const j = await r.json();
+        $('outHealth').textContent = JSON.stringify(j, null, 2);
+      }catch(e){ $('outHealth').textContent = e.toString(); }
+    };
+
+    $('btnLogin').onclick = async ()=>{
+      const username = $('username').value.trim();
+      const password = $('password').value;
+      if(!username || !password){ $('outToken').textContent = 'Completa usuario y contraseña'; return; }
+      $('outToken').textContent = 'Autenticando…';
+      try{
+        const r = await fetch(`${apiBase}/api/token/`,{
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({username, password})
+        });
+        const j = await r.json();
+        if(r.ok){
+          localStorage.setItem('access', j.access);
+          localStorage.setItem('refresh', j.refresh);
+          setTokensState();
+        }
+        $('outToken').textContent = JSON.stringify(j, null, 2);
+      }catch(e){ $('outToken').textContent = e.toString(); }
+    };
+
+    $('btnRefresh').onclick = async ()=>{
+      const refresh = localStorage.getItem('refresh');
+      if(!refresh){ $('outToken').textContent = 'No hay refresh token'; return; }
+      $('outToken').textContent = 'Refrescando…';
+      try{
+        const r = await fetch(`${apiBase}/api/token/refresh/`,{
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({refresh})
+        });
+        const j = await r.json();
+        if(r.ok && j.access){ localStorage.setItem('access', j.access); setTokensState(); }
+        $('outToken').textContent = JSON.stringify(j, null, 2);
+      }catch(e){ $('outToken').textContent = e.toString(); }
+    };
+
+    $('btnClear').onclick = ()=>{
+      localStorage.removeItem('access');
+      localStorage.removeItem('refresh');
+      setTokensState();
+    };
+
+    $('btnHealthAuth').onclick = async ()=>{
+      const access = localStorage.getItem('access');
+      $('outHealthAuth').textContent = 'Cargando…';
+      try{
+        const r = await fetch(`${apiBase}/api/health/`,{ headers: access? { Authorization: `Bearer ${access}` } : {} });
+        const j = await r.json();
+        $('outHealthAuth').textContent = JSON.stringify({status:r.status,data:j}, null, 2);
+      }catch(e){ $('outHealthAuth').textContent = e.toString(); }
+    };
+
+    // Registro Paso 1
+    $('btnRegister1').onclick = async ()=>{
+      const username = $('r_username').value.trim();
+      const email = $('r_email').value.trim();
+      const password = $('r_password').value;
+      if(!username || !email || !password){ $('outRegister1').textContent = 'Rellena usuario, email y contraseña'; return; }
+      $('outRegister1').textContent = 'Enviando…';
+      try{
+        const r = await fetch(`${apiBase}/api/register/step1/`,{
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({username,email,password})
+        });
+        const j = await r.json();
+        $('outRegister1').textContent = JSON.stringify({status:r.status, data:j}, null, 2);
+      }catch(e){ $('outRegister1').textContent = e.toString(); }
+    };
+
+    // Registro Paso 2 (multipart + Authorization)
+    $('btnRegister2').onclick = async ()=>{
+      const access = localStorage.getItem('access');
+      if(!access){ $('outRegister2').textContent = 'Necesitas iniciar sesión (token access)'; return; }
+      const f = new FormData();
+      const type = $('doc_type').value;
+      const file = $('doc_file').files[0];
+      if(!file){ $('outRegister2').textContent = 'Selecciona un archivo'; return; }
+      f.append('document_type', type);
+      f.append('document_file', file);
+      $('outRegister2').textContent = 'Subiendo…';
+      try{
+        const r = await fetch(`${apiBase}/api/register/step2/`,{
+          method:'POST', headers:{ Authorization: `Bearer ${access}` },
+          body: f
+        });
+        const j = await r.json();
+        $('outRegister2').textContent = JSON.stringify({status:r.status, data:j}, null, 2);
+      }catch(e){ $('outRegister2').textContent = e.toString(); }
+    };
+
+    // Fase 3: Perfil
+    $('btnGetMe').onclick = async ()=>{
+      const access = localStorage.getItem('access');
+      if(!access){ $('outMe').textContent = 'Necesitas iniciar sesión'; return; }
+      $('outMe').textContent = 'Cargando…';
+      try{
+        const r = await fetch(`${apiBase}/api/me/`, { headers:{ Authorization:`Bearer ${access}` }});
+        const j = await r.json();
+        if(r.ok){
+          $('me_age').value = j.age ?? '';
+          $('me_nationality').value = j.nationality ?? '';
+          $('me_city').value = j.city ?? '';
+          $('me_description').value = j.description ?? '';
+        }
+        $('outMe').textContent = JSON.stringify({status:r.status, data:j}, null, 2);
+      }catch(e){ $('outMe').textContent = e.toString(); }
+    };
+
+    $('btnPutMe').onclick = async ()=>{
+      const access = localStorage.getItem('access');
+      if(!access){ $('outMe').textContent = 'Necesitas iniciar sesión'; return; }
+      const payload = {
+        age: $('me_age').value? Number($('me_age').value): null,
+        nationality: $('me_nationality').value.trim(),
+        city: $('me_city').value.trim(),
+        description: $('me_description').value,
+      };
+      $('outMe').textContent = 'Guardando…';
+      try{
+        const r = await fetch(`${apiBase}/api/me/`,{
+          method:'PUT', headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${access}` },
+          body: JSON.stringify(payload)
+        });
+        const j = await r.json();
+        $('outMe').textContent = JSON.stringify({status:r.status, data:j}, null, 2);
+      }catch(e){ $('outMe').textContent = e.toString(); }
+    };
+
+    // Fase 3: Fotos de perfil
+    $('btnListPhotos').onclick = async ()=>{
+      const access = localStorage.getItem('access');
+      if(!access){ $('outPhotos').textContent = 'Necesitas iniciar sesión'; return; }
+      $('outPhotos').textContent = 'Cargando…';
+      try{
+        const r = await fetch(`${apiBase}/api/me/photos/`, { headers:{ Authorization:`Bearer ${access}` }});
+        const j = await r.json();
+        $('outPhotos').textContent = JSON.stringify({status:r.status, data:j}, null, 2);
+      }catch(e){ $('outPhotos').textContent = e.toString(); }
+    };
+
+    $('btnUploadPhoto').onclick = async ()=>{
+      const access = localStorage.getItem('access');
+      if(!access){ $('outPhotos').textContent = 'Necesitas iniciar sesión'; return; }
+      const f = new FormData();
+      const file = $('me_photo').files[0];
+      if(!file){ $('outPhotos').textContent = 'Selecciona una imagen'; return; }
+      f.append('image', file);
+      $('outPhotos').textContent = 'Subiendo…';
+      try{
+        const r = await fetch(`${apiBase}/api/me/photos/`,{ method:'POST', headers:{ Authorization:`Bearer ${access}` }, body: f });
+        const j = await r.json();
+        $('outPhotos').textContent = JSON.stringify({status:r.status, data:j}, null, 2);
+      }catch(e){ $('outPhotos').textContent = e.toString(); }
+    };
+
+    $('btnDeletePhoto').onclick = async ()=>{
+      const access = localStorage.getItem('access');
+      if(!access){ $('outPhotos').textContent = 'Necesitas iniciar sesión'; return; }
+      const id = $('photo_id').value;
+      if(!id){ $('outPhotos').textContent = 'Introduce el ID'; return; }
+      $('outPhotos').textContent = 'Borrando…';
+      try{
+        const r = await fetch(`${apiBase}/api/me/photos/${id}/`,{ method:'DELETE', headers:{ Authorization:`Bearer ${access}` }});
+        $('outPhotos').textContent = `DELETE status: ${r.status}`;
+      }catch(e){ $('outPhotos').textContent = e.toString(); }
+    };
+
+    // Fase 3: Anuncios
+    $('btnCreateAd').onclick = async ()=>{
+      const access = localStorage.getItem('access');
+      if(!access){ $('outCreateAd').textContent = 'Necesitas iniciar sesión'; return; }
+      const payload = {
+        continent: $('ad_continent').value.trim(),
+        country: $('ad_country').value.trim(),
+        city: $('ad_city').value.trim(),
+        summary: $('ad_summary').value.trim(),
+      };
+      $('outCreateAd').textContent = 'Creando…';
+      try{
+        const r = await fetch(`${apiBase}/api/me/ads/create/`,{
+          method:'POST', headers:{ 'Content-Type':'application/json', Authorization:`Bearer ${access}` },
+          body: JSON.stringify(payload)
+        });
+        const j = await r.json();
+        $('outCreateAd').textContent = JSON.stringify({status:r.status, data:j}, null, 2);
+      }catch(e){ $('outCreateAd').textContent = e.toString(); }
+    };
+
+    $('btnMyAds').onclick = async ()=>{
+      const access = localStorage.getItem('access');
+      if(!access){ $('outMyAds').textContent = 'Necesitas iniciar sesión'; return; }
+      $('outMyAds').textContent = 'Cargando…';
+      try{
+        const r = await fetch(`${apiBase}/api/me/ads/`, { headers:{ Authorization:`Bearer ${access}` }});
+        const j = await r.json();
+        $('outMyAds').textContent = JSON.stringify({status:r.status, data:j}, null, 2);
+      }catch(e){ $('outMyAds').textContent = e.toString(); }
+    };
+
+    $('btnPublicAds').onclick = async ()=>{
+      const q = new URLSearchParams();
+      const c1 = $('f_continent').value.trim(); if(c1) q.set('continent', c1);
+      const c2 = $('f_country').value.trim(); if(c2) q.set('country', c2);
+      const c3 = $('f_city').value.trim(); if(c3) q.set('city', c3);
+      $('outPublicAds').textContent = 'Cargando…';
+      try{
+        const r = await fetch(`${apiBase}/api/ads/?${q.toString()}`);
+        const j = await r.json();
+        $('outPublicAds').textContent = JSON.stringify({status:r.status, data:j}, null, 2);
+      }catch(e){ $('outPublicAds').textContent = e.toString(); }
+    };
+
+    const copy = async (key)=>{
+      const val = localStorage.getItem(key);
+      try{
+        await navigator.clipboard.writeText(val||'');
+        alert(`${key} copiado al portapapeles`);
+      }catch(e){ alert('No se pudo copiar'); }
+    };
+    $('copyAccess').onclick = ()=>copy('access');
+    $('copyRefresh').onclick = ()=>copy('refresh');
+
+    setTokensState();
+  </script>
+</body>
+</html>

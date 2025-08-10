@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.log
+
+# Python
+.env
+.venv
+venv/
+
+# Docker
+*.pid
+**/__pycache__/
+**/*.pyc
+
+# Node (por si hay frontend de prueba)
+node_modules/
+build/
+dist/

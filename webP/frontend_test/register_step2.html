@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Publicx · Registro Paso 2</title>
+  <style>
+    :root{--bg:#0f172a;--card:#111827;--muted:#94a3b8;--fg:#e5e7eb;--accent:#22d3ee;--border:#1f2937}
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:var(--bg);color:var(--fg)}
+    a{color:var(--accent);text-decoration:none}
+    header{padding:16px 20px;border-bottom:1px solid var(--border);background:#0b1220;position:sticky;top:0}
+    .wrap{max-width:900px;margin:0 auto;padding:24px}
+    h1{margin:0;font-size:18px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}
+    label{display:block;margin:8px 0 4px;color:var(--muted);font-size:12px}
+    input,button,select{width:100%;padding:10px;border-radius:8px;border:1px solid #334155;background:#0b1220;color:var(--fg)}
+    button{cursor:pointer;background:#0c1220}
+    button.primary{background:linear-gradient(135deg,#22d3ee33,#22d3ee22);border:1px solid #22d3ee55}
+    .badge{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;border:1px solid #334155;color:var(--muted)}
+    .muted{color:var(--muted);font-size:13px}
+    pre{white-space:pre-wrap;word-break:break-word;background:#0b1220;border:1px solid var(--border);border-radius:8px;padding:12px;max-height:240px;overflow:auto}
+    nav a{margin-right:12px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap" style="display:flex;justify-content:space-between;align-items:center">
+      <h1>Publicx · Registro Paso 2</h1>
+      <nav>
+        <a class="badge" href="/app/login/">Login</a>
+        <a class="badge" href="/app/register/">Registro paso 1</a>
+        <a class="badge" href="/api/docs/" target="_blank">API Docs</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section class="card">
+      <p class="muted">Introduce tu token de acceso (si no lo tienes, inicia sesión) y sube tu documento para completar el registro.</p>
+      <label for="access">Access token</label>
+      <input id="access" placeholder="Bearer token (se usa localStorage si está)" />
+      <label for="doc_type">Tipo de documento</label>
+      <select id="doc_type">
+        <option value="dni">DNI</option>
+        <option value="pasaporte">Pasaporte</option>
+      </select>
+      <label for="doc_file">Archivo</label>
+      <input id="doc_file" type="file" accept="image/*,application/pdf" />
+      <div style="margin-top:8px">
+        <button id="btnUpload" class="primary">Subir y continuar</button>
+      </div>
+      <pre id="out">—</pre>
+    </section>
+  </div>
+
+  <script>
+    const apiBase = location.origin;
+    const $ = (id)=>document.getElementById(id);
+
+    document.getElementById('btnUpload').onclick = async ()=>{
+      const bearer = $('access').value.trim() || localStorage.getItem('access');
+      if(!bearer){ $('out').textContent = 'Necesitas iniciar sesión para continuar'; return; }
+      const f = new FormData();
+      const type = $('doc_type').value;
+      const file = $('doc_file').files[0];
+      if(!file){ $('out').textContent = 'Selecciona archivo'; return; }
+      f.append('document_type', type);
+      f.append('document_file', file);
+      $('out').textContent = 'Subiendo…';
+      try{
+        const r = await fetch(`${apiBase}/api/register/step2/`,{ method:'POST', headers:{ Authorization:`Bearer ${bearer}` }, body: f });
+        const j = await r.json();
+        $('out').textContent = JSON.stringify({status:r.status, data:j}, null, 2);
+        if(r.ok){
+          // Ir al dashboard tras completar paso 2
+          setTimeout(()=>{ location.href = '/app/dashboard/'; }, 600);
+        }
+      }catch(e){ $('out').textContent = e.toString(); }
+    };
+  </script>
+</body>
+</html>

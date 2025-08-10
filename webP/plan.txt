@@ -1,0 +1,161 @@
+📄 Plan Técnico: Plataforma Web de Publicaciones Profesionales
+🎯 Objetivo General
+Desarrollar una plataforma web escalable, segura y modular con Django REST Framework, donde profesionales puedan registrarse, validarse mediante documentación, y publicar anuncios que los usuarios puedan visualizar, filtrar y contactar. El proceso incluye validación manual y pagos para destacar publicaciones.
+
+🧰 Tecnologías Base
+Componente	Tecnología
+Backend	Python + Django REST Framework
+Base de Datos	PostgreSQL
+Contenedores	Docker + Docker Compose
+Autenticación	JWT / Token / Django Auth
+Pasarela de pago	Stripe
+Gestión de entorno	.env files + python-decouple
+Panel administrativo	Django Admin
+Media y archivos	AWS S3 (opcional) o local
+Geolocalización	Datos pre-cargados por país
+
+🪜 Plan de Acción (Fases del Proyecto)
+❗ IMPORTANTE: No se avanza a la siguiente fase hasta que esté finalizada y aprobada.
+📌 Estados:
+✅ Completado | 🔄 En curso | ⏸️ En espera
+
+Fase 1: Preparación del entorno ✅
+Crear estructura de carpetas
+
+Configurar Docker y Docker Compose
+
+Inicializar proyecto Django
+
+Configurar variables de entorno .env
+
+Esperar configuración personalizada de PostgreSQL (tú la proporcionarás)
+
+Fase 2: Registro, Login y Validación de Documentación ✅
+Registro en 2 pasos:
+
+Paso 1: Datos personales
+
+Paso 2: Subir documento (DNI/pasaporte)
+
+Autenticación con JWT
+
+Panel de administración:
+
+Ver usuarios pendientes
+
+Validar o rechazar manualmente
+
+Fase 3: Perfil de usuario y Publicación ⏸️
+Completar perfil:
+
+Edad, nacionalidad, descripción, 7 fotos
+
+Modelo de anuncio con:
+
+Usuario relacionado
+
+Fecha
+
+Continente, país, ciudad
+
+Estado (activo/inactivo)
+
+Publicaciones:
+
+Ordenadas por fecha descendente
+
+Solo aparecen si documentación + pago están validados
+ 
+Estado de Fase 3: 🔄 En curso
+Implementado:
+- Campos de perfil: edad, nacionalidad, ciudad, descripción
+- Fotos de perfil (máx 7): subida/listado/borrado
+- Modelo `Ad` con usuario/fecha/continente/país/ciudad/activo + ordenación desc
+- Endpoints públicos con filtros y regla de visibilidad (docs+payment)
+Pendiente:
+- Datos de geolocalización pre-cargados (opcional)
+- UI/admin refinado para anuncios (extras) y validaciones adicionales
+
+Fase 4: Panel Administrativo ⏸️
+Ver usuarios, validar documentación, eliminar/desactivar anuncios
+
+Confirmar manualmente el pago recibido
+
+Visualizar estado por usuario/anuncio:
+
+Documentación ✅ / ❌
+
+Pago ✅ / ❌
+
+Publicación habilitada ✅ / ❌
+
+Fase 5: Integración de Stripe ⏸️
+Conectar cuenta de Stripe
+
+Crear modelo de Planes:
+
+Gratuito, Destacado, Premium
+
+Flujo de pago:
+
+Usuario paga con Stripe
+
+El pago se guarda en base de datos
+
+Admin debe confirmar pago manualmente
+
+Solo si documentación + pago están confirmados → publicar anuncio
+
+Fase 6: Escalabilidad y Deploy ⏸️
+Preparar entorno de producción con PostgreSQL
+
+Desplegar con Docker en proveedor cloud (Render, AWS, etc.)
+
+Usar S3 (opcional) para medios
+
+Pruebas:
+
+Endpoints
+
+Seguridad
+
+Validación de flujos
+
+🖼️ Plantilla de Página Pública (Frontend)
+Diseño tipo grid de tarjetas (ordenadas por fecha)
+
+Cada tarjeta muestra:
+
+Imagen principal
+
+Nombre, edad, nacionalidad, ciudad, país
+
+Descripción corta
+
+Botón de contacto / ver más
+
+Filtros:
+
+Continente
+
+País (si hay anuncios)
+
+Ciudad
+
+🗂️ Tareas del Usuario
+Validar cada fase antes de continuar
+
+Enviar configuración de PostgreSQL cuando se indique
+
+Proveer textos legales y diseño si se desea
+
+Enviar logotipo y colores si hay branding
+
+📦 Entregables
+Repositorio Git del proyecto
+
+Documentación de API (Swagger o DRF Spectacular)
+
+Sistema completo con Docker
+
+Panel de administración funcional

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Publicx · Anuncios</title>
+  <style>
+    :root{--bg:#0b1020;--card:#0f172a;--muted:#94a3b8;--fg:#e5e7eb;--accent:#22d3ee;--ok:#22c55e;--err:#ef4444;--border:#1e293b;--chip:#0b1220}
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:radial-gradient(1200px 600px at 80% -10%,#0c1e36 0%,transparent 55%),var(--bg);color:var(--fg)}
+    a{color:var(--accent);text-decoration:none}
+    header{padding:14px 20px;border-bottom:1px solid var(--border);backdrop-filter:saturate(140%) blur(6px);background:#0b1220bb;position:sticky;top:0;z-index:20}
+    .wrap{max-width:1200px;margin:0 auto;padding:24px}
+    h1{margin:0;font-size:18px}
+    .toolbar{display:flex;gap:12px;align-items:center}
+    .spacer{flex:1}
+    .badge{display:inline-block;padding:6px 10px;border-radius:999px;font-size:12px;border:1px solid #334155;background:var(--chip);color:var(--muted)}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;border:1px solid #2c3a4f;background:#0c1220;color:var(--fg);cursor:pointer}
+    .btn.primary{background:linear-gradient(135deg,#22d3ee33,#22d3ee22);border:1px solid #22d3ee66}
+    .btn.ghost{background:transparent;border-color:#263244}
+    .muted{color:var(--muted);font-size:13px}
+    .hidden{display:none}
+    .card{background:linear-gradient(180deg,#0d1426,#0b1220);border:1px solid var(--border);border-radius:14px;padding:16px}
+    .hero{padding:40px 24px 10px}
+    .hero .title{font-size:28px;margin:0 0 8px 0}
+    .hero .subtitle{color:var(--muted);margin:0 0 16px 0}
+    .searchbar{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px}
+    .searchbar input{width:100%;padding:12px 12px;border-radius:10px;border:1px solid #2a364a;background:#0a1220;color:var(--fg)}
+    .grid{display:grid;grid-template-columns:280px 1fr;gap:16px}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+    .ad{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:#0b1220;display:flex;flex-direction:column;min-height:220px}
+    .ad .img{height:120px;background:linear-gradient(135deg,#1b2b46,#0e182b);display:flex;align-items:end;padding:8px}
+    .ad .img .chip{background:#00000055;border:1px solid #2a364a;color:#d1d5db;padding:4px 8px;border-radius:999px;font-size:12px}
+    .ad .body{padding:12px}
+    .ad h3{margin:0 0 6px 0;font-size:16px}
+    .ad .meta{font-size:12px;color:var(--muted)}
+    .ad .desc{margin-top:6px;color:#dbe2ea;font-size:13px}
+    .pillbar{display:flex;gap:8px;flex-wrap:wrap}
+    .pill{padding:6px 10px;border-radius:999px;background:#0b1220;border:1px solid #2a364a;color:#cbd5e1;font-size:12px}
+    .panel{position:sticky;top:72px}
+    @media (max-width: 900px){ .grid{grid-template-columns:1fr} .searchbar{grid-template-columns:1fr;gap:8px} }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap toolbar">
+      <div class="toolbar" style="gap:10px">
+        <img alt="Publicx" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='%2322d3ee' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H7l-4-4V5a2 2 0 0 1 2-2h7'/%3E%3Cpath d='M21 10H12'/%3E%3Cpath d='M21 6h-8'/%3E%3C/svg%3E" />
+        <h1>Publicx</h1>
+      </div>
+      <div class="spacer"></div>
+      <nav class="toolbar">
+        <a class="badge" href="/app/">Inicio</a>
+        <a class="badge" href="/app/ads/">Anuncios</a>
+        <a class="badge" href="/app/login/">Entrar</a>
+        <a class="badge" href="/app/register/">Crear cuenta</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="wrap hero">
+    <h2 class="title">Encuentra anuncios cerca de ti</h2>
+    <p class="subtitle">Filtra por continente, país y ciudad, y descubre oportunidades publicadas por usuarios verificados.</p>
+    <div class="searchbar">
+      <input id="f_continent" placeholder="Continente (p. ej. Europa)" />
+      <input id="f_country" placeholder="País (p. ej. España)" />
+      <input id="f_city" placeholder="Ciudad (p. ej. Madrid)" />
+      <button id="btnSearch" class="btn primary">Buscar</button>
+    </div>
+    <div class="pillbar" style="margin-top:12px">
+      <span class="pill" data-q="continent:Europa">Europa</span>
+      <span class="pill" data-q="continent:América">América</span>
+      <span class="pill" data-q="country:España">España</span>
+      <span class="pill" data-q="city:Madrid">Madrid</span>
+      <button id="btnClearFilters" class="btn ghost" style="margin-left:auto">Limpiar filtros</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="cards" id="ads"></div>
+    <div class="muted" id="empty" style="margin-top:12px">—</div>
+  </div>
+
+  <script>
+    const apiBase = location.origin;
+    const $ = (id)=>document.getElementById(id);
+    const access = ()=> localStorage.getItem('access')||'';
+
+    const renderAds = (arr)=>{
+      const wrap = $('ads');
+      wrap.innerHTML = '';
+      if(!Array.isArray(arr) || arr.length===0){
+        $('empty').textContent = 'Sin resultados';
+        return;
+      }
+      $('empty').textContent = '';
+      for(const ad of arr){
+        const el = document.createElement('div');
+        el.className = 'ad';
+        const initials = (ad.username||'?').slice(0,1).toUpperCase();
+        el.innerHTML = `
+          <div class="img">
+            <span class="chip">${ad.continent || ''}</span>
+          </div>
+          <div class="body">
+            <h3>${ad.city || ''}, ${ad.country || ''}</h3>
+            <div class="meta">Publicado por ${ad.username || 'usuario'} · ${new Date(ad.created_at).toLocaleDateString()}</div>
+            <div class="desc">${ad.summary ? ad.summary : ''}</div>
+          </div>
+        `;
+        wrap.appendChild(el);
+      }
+    };
+
+    // Buscar anuncios
+    $('btnSearch').onclick = async ()=>{
+      const q = new URLSearchParams();
+      const c1 = $('f_continent').value.trim(); if(c1) q.set('continent', c1);
+      const c2 = $('f_country').value.trim(); if(c2) q.set('country', c2);
+      const c3 = $('f_city').value.trim(); if(c3) q.set('city', c3);
+      try{
+        const r = await fetch(`${apiBase}/api/ads/?${q.toString()}`);
+        const j = await r.json();
+        if(r.ok){ renderAds(j); }
+      }catch(e){ console.error(e); }
+    };
+
+    $('btnClearFilters').onclick = ()=>{ $('f_continent').value=''; $('f_country').value=''; $('f_city').value=''; $('btnSearch').click(); };
+    for (const el of document.querySelectorAll('.pill[data-q]')){
+      el.addEventListener('click', ()=>{
+        const [k,v] = el.getAttribute('data-q').split(':');
+        if(k==='continent') $('f_continent').value = v; if(k==='country') $('f_country').value = v; if(k==='city') $('f_city').value = v;
+        $('btnSearch').click();
+      });
+    }
+
+    // Init
+    document.getElementById('btnSearch').click();
+  </script>
+</body>
+</html>

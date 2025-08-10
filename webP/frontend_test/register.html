@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Publicx · Registro</title>
+  <style>
+    :root{--bg:#0f172a;--card:#111827;--muted:#94a3b8;--fg:#e5e7eb;--accent:#22d3ee;--border:#1f2937}
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:var(--bg);color:var(--fg)}
+    a{color:var(--accent);text-decoration:none}
+    header{padding:16px 20px;border-bottom:1px solid var(--border);background:#0b1220;position:sticky;top:0}
+    .wrap{max-width:900px;margin:0 auto;padding:24px}
+    h1{margin:0;font-size:18px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}
+    label{display:block;margin:8px 0 4px;color:var(--muted);font-size:12px}
+    input,button,select{width:100%;padding:10px;border-radius:8px;border:1px solid #334155;background:#0b1220;color:var(--fg)}
+    button{cursor:pointer;background:#0c1220}
+    button.primary{background:linear-gradient(135deg,#22d3ee33,#22d3ee22);border:1px solid #22d3ee55}
+    .badge{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;border:1px solid #334155;color:var(--muted)}
+    .muted{color:var(--muted);font-size:13px}
+    pre{white-space:pre-wrap;word-break:break-word;background:#0b1220;border:1px solid var(--border);border-radius:8px;padding:12px;max-height:240px;overflow:auto}
+    nav a{margin-right:12px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap" style="display:flex;justify-content:space-between;align-items:center">
+      <h1>Publicx · Registro</h1>
+      <nav>
+        <a class="badge" href="/app/login/">Login</a>
+        <a class="badge" href="/app/ads/">Anuncios</a>
+        <a class="badge" href="/api/docs/" target="_blank">API Docs</a>
+        <a class="badge" href="/admin/" target="_blank">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="grid">
+      <section class="card">
+        <h2>Paso 1 · Datos de cuenta</h2>
+        <label for="r_username">Usuario</label>
+        <input id="r_username" placeholder="usuario" />
+        <label for="r_email">Email</label>
+        <input id="r_email" type="email" placeholder="email@dominio.com" />
+        <label for="r_password">Contraseña</label>
+        <input id="r_password" type="password" placeholder="contraseña" />
+        <div style="margin-top:8px">
+          <button id="btnRegister1" class="primary">Crear cuenta</button>
+        </div>
+        <p class="muted" style="margin-top:8px">¿Ya tienes cuenta? <a href="/app/login/">Ir al login</a></p>
+        <pre id="out1">—</pre>
+      </section>
+
+      <section class="card">
+        <h2>Paso 2 · Documento</h2>
+        <p class="muted">El paso 2 está en una pantalla separada. Continúa después de crear la cuenta.</p>
+        <div style="margin-top:8px">
+          <a class="badge" href="/app/register/step2/">Ir a Paso 2</a>
+        </div>
+        <pre id="out2">—</pre>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const apiBase = location.origin;
+    const $ = (id)=>document.getElementById(id);
+
+    document.getElementById('btnRegister1').onclick = async ()=>{
+      const username = $('r_username').value.trim();
+      const email = $('r_email').value.trim();
+      const password = $('r_password').value;
+      if(!username || !email || !password){ $('out1').textContent = 'Rellena los campos'; return; }
+      $('out1').textContent = 'Enviando…';
+      try{
+        const r = await fetch(`${apiBase}/api/register/step1/`,{ method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username,email,password}) });
+        const j = await r.json();
+        $('out1').textContent = JSON.stringify({status:r.status, data:j}, null, 2);
+        if(r.ok){
+          // Guardamos usuario para facilitar login en paso 2
+          try{ localStorage.setItem('new_username', username); }catch(_){ }
+          // Redirigimos al paso 2
+          setTimeout(()=>{ location.href = '/app/register/step2/'; }, 700);
+        }
+      }catch(e){ $('out1').textContent = e.toString(); }
+    };
+  </script>
+</body>
+</html>
